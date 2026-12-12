@@ -6,7 +6,7 @@
 
 1. 前提のソフト(Node.js、Chrome、chrome-devtools-mcp など)を入れる
 2. `.claude/skills/ask-ui/` フォルダを、インストール先の `.claude/skills/` にコピーする
-3. `.claude/` 直下の `settings.json`(なければ新規作成)に、2 つのフックを設定する
+3. `.claude/` 直下の `settings.json`(なければ新規作成)に、フックを設定する
 4. 動作を確認する
 
 フックは、置き場所(スコープ)を、プロジェクトスコープとユーザースコープの 2 つから選べます。どちらも、この手順に書いています。
@@ -170,23 +170,22 @@ cp -r <取得した場所>/.claude/skills/ask-ui ~/.claude/skills/ask-ui
 
 ## 4. フックを設定する
 
-`.claude/` の直下の `settings.json` に、2 つのフックを書きます。2 つは一組で登録します。
+`.claude/` の直下の `settings.json` に、フックを書きます。以前の版で、`Stop` のフックも入れた方は、「4.3 以前の版を導入した方へ」を参照してください。
 
 | フック | 動くとき | 役割 | スクリプト |
 | --- | --- | --- | --- |
-| `Stop` | Claude の返答が終わったとき | 返答の最後が質問の形で終わっていたら、返答を差し戻し、ask-ui で質問し直すよう伝えます。ask-ui が使えないときの文章版(依頼文で終わる質問)は、差し戻されません | `redirect-text-question.mjs` |
-| `UserPromptSubmit` | 依頼を送信したとき | 返答を書き始める前に、これから書くものが質問、議論、報告、説明のどれかを判断し、ask-ui の書式で出す(図表がブラウザを要するときは画面、そうでなければ文章版かふつうの返答)よう、短い注意を毎回差し込みます。極端に短い入力(10 文字未満)は除きます。入力に「報告」「レポート」「調査結果」「説明」「解説」の語があるときは、図表がつくなら画面で出すことを名指しした 1 文を足します。送信は止めません | `remind-report.mjs` |
+| `UserPromptSubmit` | 依頼を送信したとき | 返答を書き始める前に、これから書くものが質問、議論、報告、説明のどれかを判断し、ask-ui の書式で出す(図表がブラウザを要するときは画面、そうでなければ文章版かふつうの返答)よう、短い注意を毎回差し込みます。注意には、質問は 1 回に 1 問ずつ出すこと(まとめて聞くよう頼んだときは、1〜4 問まで)と、1 件目に全体の件数(「質問は全 N 件」)を示すことも含まれます。極端に短い入力(10 文字未満)は除きます。入力に「報告」「レポート」「調査結果」「説明」「解説」の語があるときは、図表がつくなら画面で出すことを名指しした 1 文を足します。送信は止めません | `remind-report.mjs` |
 
-- 片方だけでも動きます。`Stop` だけなら、質問の差し戻しだけが、`UserPromptSubmit` だけなら、出し方の判断を促す注意だけが働きます。どちらも、フックを入れない場合は、ask-ui は動きますが、Claude が文章や `AskUserQuestion` で質問したり、報告・説明を文章で書いたりすることがあります(起動は、確率的になります)
+- フックを入れない場合も、ask-ui は動きますが、Claude が文章や `AskUserQuestion` で質問したり、報告・説明を文章で書いたりすることがあります(起動は、確率的になります)
 - `UserPromptSubmit` の代わりに、CLAUDE.md に、次の 1 行を足す方法もあります。どちらも、起動は確率的です
 
     ```text
     質問、議論、調査の報告、説明を書く前に、図表がブラウザでないと表示できないもの(SVG、mermaid の図、画面のモック)かを考える。つくときは ask-ui の画面で、つかないときは ask-ui の書式の文章版(報告・説明はふつうの返答)で出す。
     ```
 
-- 起動率の目安(許可モード default、各例文 3〜5 回の測定): 質問は 100%(39 / 39)、説明は、フックなしで 95%、ありで 100%、報告は、フックなしで 44%、ありで 72% でした。この測定値は、報告・説明の合図の語で絞っていた旧方式のものです(2026-11-08 に、毎回の注意に改めました)。新方式(2026-11-08 の測定、各例文 3〜5 回)は、報告が、フックなしで 56%(14 / 25)、ありで 40%(10 / 25)、説明が、フックなしで 95%、ありで 85%、質問が、フックなしで 100%(39 / 39)、ありで 92%(36 / 39)でした。差は測定のばらつきの範囲で、フックによる改善は測れていません。名指しの 1 文を足した混成案(同日の再測定)は、報告が 60%(15 / 25)、説明が 80%(16 / 20)、質問が 87%(34 / 39)で、フックなしとの差は、やはりばらつきの範囲でした。フックを入れても、報告・説明が ask-ui の書式で出ないことがあります
+- 起動率の目安(許可モード default、各例文 3〜5 回の測定): 質問は 100%(39 / 39)、説明は、フックなしで 95%、ありで 100%、報告は、フックなしで 44%、ありで 72% でした。この測定値は、報告・説明の合図の語で絞っていた旧方式のものです(2026-11-08 に、毎回の注意に改めました)。新方式(2026-11-08 の測定、各例文 3〜5 回)は、報告が、フックなしで 56%(14 / 25)、ありで 40%(10 / 25)、説明が、フックなしで 95%、ありで 85%、質問が、フックなしで 100%(39 / 39)、ありで 92%(36 / 39)でした。差は測定のばらつきの範囲で、フックによる改善は測れていません。名指しの 1 文を足した混成案(同日の再測定)は、報告が 60%(15 / 25)、説明が 80%(16 / 20)、質問が 87%(34 / 39)で、フックなしとの差は、やはりばらつきの範囲でした。フックを入れても、報告・説明が ask-ui の書式で出ないことがあります。これらの測定は、注意に、質問を 1 問ずつ出す指示と、1 件目に全体の件数を示す指示を足す前(機能 009)のもので、変更後は測っていません。測定値は、書き換えていません
 
-`settings.json` が、すでにあるときは、既存の内容を消さず、`hooks` の中の `Stop` と `UserPromptSubmit` の配列に、次の項目を足します(`hooks` がなければ、`hooks` ごと足します)。`settings.json` がないときは、新規に作成し、次の内容をそのまま書きます。
+`settings.json` が、すでにあるときは、既存の内容を消さず、`hooks` の中の `UserPromptSubmit` の配列に、次の項目を足します(`hooks` がなければ、`hooks` ごと足します)。`settings.json` がないときは、新規に作成し、次の内容をそのまま書きます。
 
 ### 4.1 プロジェクトスコープ(`<プロジェクト>/.claude/settings.json`)
 
@@ -195,16 +194,6 @@ cp -r <取得した場所>/.claude/skills/ask-ui ~/.claude/skills/ask-ui
 ```json
 {
     "hooks": {
-        "Stop": [
-            {
-                "hooks": [
-                    {
-                        "type": "command",
-                        "command": "node \"$CLAUDE_PROJECT_DIR/.claude/skills/ask-ui/scripts/redirect-text-question.mjs\""
-                    }
-                ]
-            }
-        ],
         "UserPromptSubmit": [
             {
                 "hooks": [
@@ -227,16 +216,6 @@ Windows では、`C:\Users\<名前>\.claude\settings.json` です。
 ```json
 {
     "hooks": {
-        "Stop": [
-            {
-                "hooks": [
-                    {
-                        "type": "command",
-                        "command": "node \"$HOME/.claude/skills/ask-ui/scripts/redirect-text-question.mjs\""
-                    }
-                ]
-            }
-        ],
         "UserPromptSubmit": [
             {
                 "hooks": [
@@ -254,6 +233,52 @@ Windows では、`C:\Users\<名前>\.claude\settings.json` です。
 
 `$HOME` の展開: Windows の Git Bash でフックが動く環境では、`"$HOME/.claude/..."` が、`C:/Users/<名前>/.claude/...` に展開され、node に渡ることを確認しています。Git Bash を入れていない Windows(フックが PowerShell で動く環境)は、未確認です。動かない場合は、`$HOME` の部分を、ホームフォルダの絶対のパス(例: `C:/Users/<名前>`)に書き換えてください。
 
+### 4.3 以前の版を導入した方へ
+
+ここでは、`Stop` の項目を消す手順を説明します。以前の版の手順で、`Stop` のフックを入れた方は、不要になったため、消してください。消さなくても、返答は止まらず、画面にも何も出ません(`redirect-text-question.mjs` は、何もしないスクリプトとして残してあります)。急ぎではありません。
+
+1. 設定ファイルを開きます。プロジェクトの `.claude/settings.json` と、ユーザーの `~/.claude/settings.json` のうち、`Stop` を入れたほうです(両方に入れた方は、両方)
+2. `hooks` の中の `Stop` を探します
+3. `Stop` の中で、`redirect-text-question.mjs` を含む 1 つのまとまり(`{` から `}` まで)だけを消します。自分で足した、ほかの項目は、消しません。消す前と消した後の例は、下のとおりです
+4. 消したあと、`Stop` の中が空になったら、`Stop` ごと消します。直前の項目の末尾にコンマが残っていたら、それも消します(コンマが残ると、設定が読み込まれなくなります)
+5. 保存して、Claude Code を再起動します
+
+消す前の例(`Stop` に、このスキルの項目と、自分で足した別のコマンドがある場合):
+
+```json
+"Stop": [
+    {
+        "hooks": [
+            {
+                "type": "command",
+                "command": "node \"$CLAUDE_PROJECT_DIR/.claude/skills/ask-ui/scripts/redirect-text-question.mjs\""
+            },
+            {
+                "type": "command",
+                "command": "自分で足した別のコマンド"
+            }
+        ]
+    }
+]
+```
+
+消した後の例(このスキルの項目だけが消え、自分で足した項目は残ります):
+
+```json
+"Stop": [
+    {
+        "hooks": [
+            {
+                "type": "command",
+                "command": "自分で足した別のコマンド"
+            }
+        ]
+    }
+]
+```
+
+`Stop` に、このスキルの項目しかなかった場合は、`"Stop": [ ... ]` の全体を消します。
+
 ## 5. そのほかの準備
 
 - 作業用のフォルダは、プロジェクトの規則の指定、Claude Code の scratchpad、OS の temp の順で、最初に使えるものに作られ、使い終わると削除されます。プロジェクトの中に決め打ちの場所はないため、`.gitignore` の追加は要りません(プロジェクトの規則で、プロジェクト内のフォルダを指定した場合は、そのフォルダを `.gitignore` に追加してください)
@@ -263,23 +288,21 @@ Windows では、`C:\Users\<名前>\.claude\settings.json` です。
 ## 6. 動作を確認する
 
 1. Claude Code で `/skills` を実行し、一覧に `ask-ui` が出ることを確認します
-2. 2 つのフックのスクリプトが動くことを、ターミナルで確認します(プロジェクトスコープは、プロジェクトの最上位のフォルダで実行します。ユーザースコープは、パスを `~/.claude/skills/ask-ui/...` に読み替えます)
+2. フックのスクリプトが動くことを、ターミナルで確認します(プロジェクトスコープは、プロジェクトの最上位のフォルダで実行します。ユーザースコープは、パスを `~/.claude/skills/ask-ui/...` に読み替えます)
 
     PowerShell(Windows):
 
     ```text
     '{"prompt":"調査結果をレポートにして、ブラウザの画面で読めるようにして"}' | node .claude\skills\ask-ui\scripts\remind-report.mjs
-    '{"last_assistant_message":"どちらにしますか?"}' | node .claude\skills\ask-ui\scripts\redirect-text-question.mjs
     ```
 
     bash(macOS、Linux、Git Bash):
 
     ```text
     echo '{"prompt":"調査結果をレポートにして、ブラウザの画面で読めるようにして"}' | node .claude/skills/ask-ui/scripts/remind-report.mjs
-    echo '{"last_assistant_message":"どちらにしますか?"}' | node .claude/skills/ask-ui/scripts/redirect-text-question.mjs
     ```
 
-    期待する結果: 1 つ目は `additionalContext` を含む JSON が、2 つ目は `"decision":"block"` を含む JSON が、出力されます
+    期待する結果: `additionalContext` を含む JSON が、出力されます
 3. Claude Code で、「どちらの色がいいか、画面で見せて選ばせて」のように頼み、ブラウザの窓に質問が表示されることを確認します
 
 窓が開かない場合は、chrome-devtools-mcp が、窓を表示する設定(`--headless` なし)で動いているかを確認してください。
@@ -293,7 +316,7 @@ Windows では、`C:\Users\<名前>\.claude\settings.json` です。
 ### 削除
 
 1. `.claude/skills/ask-ui/` フォルダを削除します
-2. `settings.json` から、2 つのフックの項目(`redirect-text-question.mjs` と `remind-report.mjs` を呼ぶもの)を削除します
+2. `settings.json` から、フックの項目(`remind-report.mjs` を呼ぶもの)を削除します。以前の版で `Stop` の項目(`redirect-text-question.mjs` を呼ぶもの)を入れた方は、それも削除します(「4.3 以前の版を導入した方へ」を参照)
 3. Claude Code を再起動します
 
 ### winget で入れたソフトの更新と削除
@@ -349,7 +372,7 @@ winget uninstall --id CoreyButler.NVMforWindows --source winget
 | 症状 | 確認すること |
 | --- | --- |
 | `/skills` に `ask-ui` が出ない | `.claude/skills/ask-ui/SKILL.md` の場所(二重のフォルダになっていないか)。Claude Code の再起動。同じ名前のスキルが、別のスコープにないか(ユーザースコープが優先されます。出典: code.claude.com の「Resolve skills that share a name」) |
-| 質問が文章で出る(画面が出ない) | `Stop` フックの設定(JSON の形、パス)。再起動したか。スキルとフックが、同じスコープに入っているか。図表がついていない質問と、ask-ui が使えないとき(chrome-devtools の MCP サーバーが動いていない、など)は、文章版で出るのが正しい動作です |
+| 質問が文章で出る(画面が出ない) | `UserPromptSubmit` フックの設定(JSON の形、パス)。再起動したか。スキルとフックが、同じスコープに入っているか。図表がついていない質問と、ask-ui が使えないとき(chrome-devtools の MCP サーバーが動いていない、など)は、文章版で出るのが正しい動作です |
 | フックが 2 回動く | 同じフックを、プロジェクトスコープとユーザースコープの両方に書いていないか |
 | ブラウザの窓が開かない | chrome-devtools-mcp が入っているか。窓を表示する設定か(`--headless` なし)。ポップアップのブロック |
 | `node` が見つからない | Node.js が入っているか。新しいターミナルで `node --version` を実行して確認する |

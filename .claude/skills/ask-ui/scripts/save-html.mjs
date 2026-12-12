@@ -8,10 +8,10 @@
 // 終了コード: 0 = 保存した、1 = 入力の不正、2 = 書き込みの失敗、3 = 同名のファイルがある、4 = 保存済み(--work-dir の saved.txt がある)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expandReportBody, renderMermaidFigure } from './mermaid.mjs';
 import { SECRET_PATTERNS, validateQuestionSet, validateReport } from './validate-input.mjs';
 import { HEADINGS, KIND_SETTINGS, LABELS, escapeHtml, formatLevel, optionsHeading } from './build-pages.mjs';
+import { isMain } from './is-main.mjs';
 
 const SAVED_RECORD = 'saved.txt';
 const MAX_NAME_LENGTH = 60;
@@ -512,6 +512,6 @@ function reportRedaction(redacted) {
     }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMain(import.meta.url)) {
     process.exitCode = main(process.argv);
 }

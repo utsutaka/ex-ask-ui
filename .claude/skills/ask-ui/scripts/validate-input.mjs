@@ -3,8 +3,7 @@
 //         node validate-input.mjs --report <report.json>
 // 終了コード: 0 = 合格、1 = 規則違反または機密情報の検出(古い形式を含む)、2 = 読み込みの失敗
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { isMain } from './is-main.mjs';
 import { MERMAID_MAX_LENGTH, UNSAFE_HTML_PATTERNS, collectWarnings, expandReportBody } from './mermaid.mjs';
 
 const ID_PATTERN = /^[A-Za-z0-9-]+$/;
@@ -497,6 +496,6 @@ function main(argv) {
     return 0;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMain(import.meta.url)) {
     process.exitCode = main(process.argv);
 }

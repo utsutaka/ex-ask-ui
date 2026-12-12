@@ -8,6 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expandReportBody, renderMermaidFigure } from './mermaid.mjs';
 import { validateQuestionSet, validateReport } from './validate-input.mjs';
+import { isMain } from './is-main.mjs';
 
 // テンプレートの場所は、このスクリプトの位置から解決する(固定のパスを書かない)
 const TEMPLATE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'templates');
@@ -421,6 +422,6 @@ function main(argv) {
     return 0;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMain(import.meta.url)) {
     process.exitCode = main(process.argv);
 }

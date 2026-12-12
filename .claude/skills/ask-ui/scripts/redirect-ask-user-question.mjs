@@ -6,8 +6,7 @@
 import { existsSync, readFileSync, statSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
+import { isMain } from './is-main.mjs';
 
 export const FALLBACK_MARKER = 'ask-ui-fallback';
 export const MARKER_TTL_MS = 10 * 60 * 1000;
@@ -69,6 +68,6 @@ function main() {
     }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMain(import.meta.url)) {
     main();
 }
