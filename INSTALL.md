@@ -1,11 +1,11 @@
-# ask-ui インストール手順(リポジトリからコピーする方法)
+# ask-ui インストール手順
 
-このリポジトリの `.claude/skills/ask-ui/` フォルダを、そのままコピーして、ask-ui を入れる手順です。ask-ui の使い方は [README.md](./README.md) を参照してください。
+ダウンロードした `ask-ui` フォルダを、`.claude/skills/ask-ui/` に置いて、ask-ui を入れる手順です。ask-ui の使い方は [README.md](./README.md) を参照してください。
 
 手順の流れは、次のとおりです。
 
 1. 前提のソフト(Node.js、Chrome、chrome-devtools-mcp など)を入れる
-2. `.claude/skills/ask-ui/` フォルダを、インストール先の `.claude/skills/` にコピーする
+2. ダウンロードした `ask-ui` フォルダを、`.claude/skills/ask-ui/` に置く
 3. `.claude/` 直下の `settings.json`(なければ新規作成)に、フックを設定する
 4. 動作を確認する
 
@@ -107,56 +107,21 @@ Google の公式サイトの案内に従って入れます。
 - 同じフックを、両方のスコープに登録しないでください。フックは、スコープをまたいで、追加されて動くため、同じ処理が 2 回行われます
 - ユーザースコープのフックは、ask-ui を入れていないプロジェクトでも動きます。ask-ui を使うプロジェクトが限られる場合は、プロジェクトスコープを選んでください
 
-## 3. スキルのフォルダをコピーする
+## 3. スキルを置く
 
-このリポジトリの `.claude/skills/ask-ui/` フォルダを、インストール先の `skills` フォルダにコピーします。`skills` フォルダがなければ、先に作ります。
-
-まず、リポジトリを、作業用の場所に取得します(以下、その場所を `<取得した場所>` と書きます)。次のどちらかの方法を使います。
-
-- git を使う場合: `git clone https://github.com/utsutaka/ex-ask-ui.git <取得した場所>`
-- git を使わない場合: GitHub のリポジトリのページで、ZIP をダウンロードして解凍する(取得した場所は、解凍してできたフォルダ)
-
-コピーするのは、`<取得した場所>/.claude/skills/ask-ui/` だけです。ほかのファイル(README.md、LICENSE など)は、コピーしなくてかまいません。
+ダウンロードした中の、`SKILL.md` が入っている `ask-ui` フォルダ(`.claude/skills/` の中にあります)を、インストール先の `skills` フォルダの中に、フォルダごと置きます(コピーします)。`skills` フォルダがなければ、先に作ります。
 
 ### 3.1 プロジェクトスコープ
 
-プロジェクトの最上位のフォルダで、次を実行します。
-
-PowerShell(Windows):
-
-```text
-New-Item -ItemType Directory -Force .claude\skills | Out-Null
-Copy-Item -Recurse <取得した場所>\.claude\skills\ask-ui .claude\skills\ask-ui
-```
-
-bash(macOS、Linux、Git Bash):
-
-```text
-mkdir -p .claude/skills
-cp -r <取得した場所>/.claude/skills/ask-ui .claude/skills/ask-ui
-```
+プロジェクトの `.claude/skills/ask-ui/` に置きます。
 
 ### 3.2 ユーザースコープ
 
-PowerShell(Windows):
+`~/.claude/skills/ask-ui/`(Windows では `C:\Users\<名前>\.claude\skills\ask-ui\`)に置きます。
 
-```text
-New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse <取得した場所>\.claude\skills\ask-ui "$HOME\.claude\skills\ask-ui"
-```
+### 3.3 置いたあとの確認
 
-bash(macOS、Linux、Git Bash):
-
-```text
-mkdir -p ~/.claude/skills
-cp -r <取得した場所>/.claude/skills/ask-ui ~/.claude/skills/ask-ui
-```
-
-コピー先に `ask-ui/` がすでにあると、その中に `ask-ui/` が入り、二重になります。すでにある場合は、先に削除してからコピーしてください(「7. 更新と削除」を参照)。
-
-### 3.3 コピーの確認
-
-次のように、コピーされていることを確認します(`.claude/skills/` の直下が `ask-ui/` で、その下に `SKILL.md` があること)。
+次のように置かれていることを確認します(`.claude/skills/` の直下が `ask-ui/` で、その下に `SKILL.md` があること)。
 
 ```text
 .claude/skills/ask-ui/
@@ -166,11 +131,11 @@ cp -r <取得した場所>/.claude/skills/ask-ui ~/.claude/skills/ask-ui
 └── scripts/
 ```
 
-`.claude/skills/ask-ui/ask-ui/SKILL.md` のように、`ask-ui` が二重になっている場合は、コピー先を間違えています。`.claude/skills/ask-ui/` を削除して、やり直してください。
+`.claude/skills/ask-ui/ask-ui/SKILL.md` のように、`ask-ui` が二重になっている場合は、置く場所を間違えています。`.claude/skills/ask-ui/` を削除して、やり直してください。
 
 ## 4. フックを設定する
 
-`.claude/` の直下の `settings.json` に、フックを書きます。以前の版で、`Stop` のフックも入れた方は、「4.3 以前の版を導入した方へ」を参照してください。
+`.claude/` の直下の `settings.json` に、フックを書きます。
 
 | フック | 動くとき | 役割 | スクリプト |
 | --- | --- | --- | --- |
@@ -233,52 +198,6 @@ Windows では、`C:\Users\<名前>\.claude\settings.json` です。
 
 `$HOME` の展開: Windows の Git Bash でフックが動く環境では、`"$HOME/.claude/..."` が、`C:/Users/<名前>/.claude/...` に展開され、node に渡ることを確認しています。Git Bash を入れていない Windows(フックが PowerShell で動く環境)は、未確認です。動かない場合は、`$HOME` の部分を、ホームフォルダの絶対のパス(例: `C:/Users/<名前>`)に書き換えてください。
 
-### 4.3 以前の版を導入した方へ
-
-ここでは、`Stop` の項目を消す手順を説明します。以前の版の手順で、`Stop` のフックを入れた方は、不要になったため、消してください。消さなくても、返答は止まらず、画面にも何も出ません(`redirect-text-question.mjs` は、何もしないスクリプトとして残してあります)。急ぎではありません。
-
-1. 設定ファイルを開きます。プロジェクトの `.claude/settings.json` と、ユーザーの `~/.claude/settings.json` のうち、`Stop` を入れたほうです(両方に入れた方は、両方)
-2. `hooks` の中の `Stop` を探します
-3. `Stop` の中で、`redirect-text-question.mjs` を含む 1 つのまとまり(`{` から `}` まで)だけを消します。自分で足した、ほかの項目は、消しません。消す前と消した後の例は、下のとおりです
-4. 消したあと、`Stop` の中が空になったら、`Stop` ごと消します。直前の項目の末尾にコンマが残っていたら、それも消します(コンマが残ると、設定が読み込まれなくなります)
-5. 保存して、Claude Code を再起動します
-
-消す前の例(`Stop` に、このスキルの項目と、自分で足した別のコマンドがある場合):
-
-```json
-"Stop": [
-    {
-        "hooks": [
-            {
-                "type": "command",
-                "command": "node \"$CLAUDE_PROJECT_DIR/.claude/skills/ask-ui/scripts/redirect-text-question.mjs\""
-            },
-            {
-                "type": "command",
-                "command": "自分で足した別のコマンド"
-            }
-        ]
-    }
-]
-```
-
-消した後の例(このスキルの項目だけが消え、自分で足した項目は残ります):
-
-```json
-"Stop": [
-    {
-        "hooks": [
-            {
-                "type": "command",
-                "command": "自分で足した別のコマンド"
-            }
-        ]
-    }
-]
-```
-
-`Stop` に、このスキルの項目しかなかった場合は、`"Stop": [ ... ]` の全体を消します。
-
 ## 5. そのほかの準備
 
 - 作業用のフォルダは、プロジェクトの規則の指定、Claude Code の scratchpad、OS の temp の順で、最初に使えるものに作られ、使い終わると削除されます。プロジェクトの中に決め打ちの場所はないため、`.gitignore` の追加は要りません(プロジェクトの規則で、プロジェクト内のフォルダを指定した場合は、そのフォルダを `.gitignore` に追加してください)
@@ -311,12 +230,12 @@ Windows では、`C:\Users\<名前>\.claude\settings.json` です。
 
 ### 更新
 
-リポジトリの新しい内容(`git pull`、または ZIP の再ダウンロード)で、スキルを入れ替えます。古いファイルが残らないよう、インストール先の `.claude/skills/ask-ui/` を削除してから、「3. スキルのフォルダをコピーする」をやり直します。フックの設定は、通常、変更不要です(新しい版で、フックの設定が変わる場合は、新しい版の INSTALL.md の「4. フックを設定する」に従います)。
+新しい版をダウンロードし、スキルを入れ替えます。古いファイルが残らないよう、`.claude/skills/ask-ui/` を削除してから、「3. スキルを置く」をやり直します。フックの設定は、通常、変更不要です(新しい版で、フックの設定が変わる場合は、新しい版の INSTALL.md の「4. フックを設定する」に従います)。
 
 ### 削除
 
 1. `.claude/skills/ask-ui/` フォルダを削除します
-2. `settings.json` から、フックの項目(`remind-report.mjs` を呼ぶもの)を削除します。以前の版で `Stop` の項目(`redirect-text-question.mjs` を呼ぶもの)を入れた方は、それも削除します(「4.3 以前の版を導入した方へ」を参照)
+2. `settings.json` から、フックの項目(`remind-report.mjs` を呼ぶもの)を削除します
 3. Claude Code を再起動します
 
 ### winget で入れたソフトの更新と削除
