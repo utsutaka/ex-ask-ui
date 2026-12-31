@@ -1,0 +1,11 @@
+{
+    "name": "ex-ask-ui",
+    "owner": { "name": "utsutaka" },
+    "plugins": [
+        {
+            "name": "ask-ui",
+            "source": "./plugins/ask-ui",
+            "description": "利用者への質問、議論、報告、説明を、決まった書式で出す"
+        }
+    ]
+}

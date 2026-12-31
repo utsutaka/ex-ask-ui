@@ -1,0 +1,16 @@
+{
+    "hooks": {
+        "UserPromptSubmit": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "node",
+                        "args": ["${CLAUDE_PLUGIN_ROOT}/skills/ask-ui/scripts/remind-report.mjs"],
+                        "timeout": 10
+                    }
+                ]
+            }
+        ]
+    }
+}
