@@ -18,7 +18,7 @@ ask-ui を、Claude Code に入れる手順です。プラグインとして入�
 **以前の設定を残したまま入れ替えると、二重に動きます。** 先に、次の 2 つを行ってください。
 
 1. `.claude/skills/ask-ui/` フォルダを削除します
-2. `settings.json` から、`remind-report.mjs` を呼ぶフックの項目を削除します。ほかのフックは残します
+2. `settings.json` から、`remind-report.mjs` を呼ぶフックの項目を削除します。`redirect-text-question.mjs` を呼ぶ `Stop` フックの項目があれば、それも削除します。ほかのフックは残します
 
 コピーで使う場合は、コピー元が `plugins/ask-ui/` に変わりました。手順は「3.2 リポジトリを取得してコピーする」を参照してください。
 
@@ -156,7 +156,7 @@ claude plugin install ask-ui@ex-ask-ui --scope project
 以前の方法(スキルのフォルダだけをコピーし、`settings.json` にフックを書く方法)で入れた場合は、古いものが残っていると二重に動きます。次の 2 つを行ってから、「3.1 プラグインとして入れる(推奨)」か「3.2 リポジトリを取得してコピーする」を実施してください。
 
 1. `.claude/skills/ask-ui/` フォルダ(プロジェクトと、ホームフォルダの両方)を削除します
-2. `settings.json` から、`remind-report.mjs` を呼ぶフックの項目を削除します。ほかのフックは残します
+2. `settings.json` から、`remind-report.mjs` を呼ぶフックの項目を削除します。`redirect-text-question.mjs` を呼ぶ `Stop` フックの項目があれば、それも削除します。ほかのフックは残します
 
 ## 4. フックについて
 
