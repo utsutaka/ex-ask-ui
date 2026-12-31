@@ -15,6 +15,22 @@
     --accent-soft: #e3f0f8;
     --danger: #a3261d;
     --danger-soft: #fbe9e7;
+    color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --paper: #14181f;
+        --card: #1b2029;
+        --ink: #e6e9ee;
+        --muted: #a9b2c0;
+        --line: #3a4352;
+        --accent: #7cc0ea;
+        --accent-soft: #1d3447;
+        --danger: #ffb4ab;
+        --danger-soft: #4c1d1d;
+    }
+    textarea { background: var(--card); color: var(--ink); }
+    button#send { color: #0c1b2a; }
 }
 * { box-sizing: border-box; }
 body {

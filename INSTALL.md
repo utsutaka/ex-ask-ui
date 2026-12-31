@@ -204,6 +204,10 @@ Windows では、`C:\Users\<名前>\.claude\settings.json` です。
 - chrome-devtools-mcp を、まだ入れていない場合は、本書の「1.2 依存するプラグインを入れる」で入れます
 - Claude Code を再起動します
 
+### cockpit(受信箱)と一緒に使う場合(任意)
+
+ask-ui だけで使う場合は、この節の作業は要りません。cockpit プラグインは ask-ui には含まれないため、別に入れます(Node.js 24 以上が必要です)。入れると、次に AskUI が質問を出すときから、受信箱を使います。追加の設定は要りません
+
 ## 6. 動作を確認する
 
 1. Claude Code で `/skills` を実行し、一覧に `ask-ui` が出ることを確認します
